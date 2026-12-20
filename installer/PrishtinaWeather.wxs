@@ -1,0 +1,105 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+  <Package Name="PrishtinaWeather"
+           Manufacturer="Muamer Arifi"
+           Version="$(var.ProductVersion)"
+           UpgradeCode="7E2A9B4C-5F18-4D62-9A3B-8C4E1F2D6B70"
+           Scope="perUser"
+           Compressed="yes">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of PrishtinaWeather is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="AppIcon.ico" SourceFile="assets\app.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/muamerarifi-pixel/prishtina-weather-widget" />
+
+    <!-- Close any running instance cleanly during install, upgrade, or uninstall -->
+    <util:CloseApplication Id="CloseRunningApp"
+                           Target="PrishtinaWeather.exe"
+                           CloseMessage="yes"
+                           RebootPrompt="no"
+                           Timeout="5" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="LocalProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="PrishtinaWeather">
+          <Directory Id="ICONSFOLDER" Name="icons" />
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="PrishtinaWeather" />
+    </StandardDirectory>
+
+    <Feature Id="MainFeature" Title="PrishtinaWeather Widget" Level="1">
+      <ComponentGroupRef Id="ProductComponents" />
+    </Feature>
+
+    <!-- Auto-launch PrishtinaWeather after a fresh install / upgrade -->
+    <CustomAction Id="LaunchApplication"
+                  FileRef="PrishtinaWeatherExe"
+                  ExeCommand=""
+                  Return="asyncNoWait" />
+
+    <InstallExecuteSequence>
+      <Custom Action="LaunchApplication" After="InstallFinalize" Condition="NOT Installed" />
+    </InstallExecuteSequence>
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="ProductComponents">
+      <Component Id="MainAppComponent" Directory="INSTALLFOLDER" Guid="3D1C8A52-7B94-4E21-8F6A-2C5D9E1B4A83">
+        <File Id="PrishtinaWeatherExe" Source="build\PrishtinaWeather.exe" KeyPath="no" />
+        <File Id="TakvimiJson" Source="assets\takvimi_ks.json" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\PrishtinaWeather"
+                       Name="Installed"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\Microsoft\Windows\CurrentVersion\Run"
+                       Name="PrishtinaWeather"
+                       Type="string"
+                       Value="&quot;[INSTALLFOLDER]PrishtinaWeather.exe&quot;" />
+        <RemoveFolder Id="CleanInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+      </Component>
+
+      <Component Id="StartMenuShortcutComponent" Directory="ApplicationProgramsFolder" Guid="8B4F2D19-3A76-4C5E-B128-9D7E3F5A6C04">
+        <Shortcut Id="StartMenuShortcut"
+                  Name="PrishtinaWeather"
+                  Description="Live Prishtina Weather, BIK Prayer Times &amp; Laptop Controls"
+                  Target="[INSTALLFOLDER]PrishtinaWeather.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="AppIcon.ico" />
+        <RemoveFolder Id="CleanStartMenuFolder" Directory="ApplicationProgramsFolder" On="uninstall" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\PrishtinaWeather"
+                       Name="StartMenuShortcut"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+      </Component>
+
+      <Component Id="IconsComponent" Directory="ICONSFOLDER" Guid="A6C91E37-4D82-4B15-9E73-1F8A2C6D5B90">
+        <File Id="IconClearDay" Source="assets\icons\clear_day.png" KeyPath="no" />
+        <File Id="IconClearNight" Source="assets\icons\clear_night.png" />
+        <File Id="IconCloudy" Source="assets\icons\cloudy.png" />
+        <File Id="IconFog" Source="assets\icons\fog.png" />
+        <File Id="IconPartlyDay" Source="assets\icons\partly_day.png" />
+        <File Id="IconPartlyNight" Source="assets\icons\partly_night.png" />
+        <File Id="IconRain" Source="assets\icons\rain.png" />
+        <File Id="IconSnow" Source="assets\icons\snow.png" />
+        <File Id="IconStorm" Source="assets\icons\storm.png" />
+        <RegistryValue Root="HKCU"
+                       Key="Software\PrishtinaWeather"
+                       Name="IconsInstalled"
+                       Type="integer"
+                       Value="1"
+                       KeyPath="yes" />
+        <RemoveFolder Id="CleanIconsFolder" Directory="ICONSFOLDER" On="uninstall" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+</Wix>
