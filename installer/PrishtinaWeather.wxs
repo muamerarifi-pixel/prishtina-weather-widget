@@ -1,11 +1,17 @@
-<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
-     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
-  <Package Name="PrishtinaWeather"
-           Manufacturer="Muamer Arifi"
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi"
+     xmlns:util="http://schemas.microsoft.com/wix/UtilExtension">
+  <Product Id="*"
+           Name="PrishtinaWeather"
+           Language="1033"
            Version="$(var.ProductVersion)"
-           UpgradeCode="7E2A9B4C-5F18-4D62-9A3B-8C4E1F2D6B70"
-           Scope="perUser"
-           Compressed="yes">
+           Manufacturer="Muamer Arifi"
+           UpgradeCode="7E2A9B4C-5F18-4D62-9A3B-8C4E1F2D6B70">
+    <Package InstallerVersion="500"
+             Compressed="yes"
+             InstallScope="perUser"
+             Description="PrishtinaWeather Tray Widget Installer" />
+
     <MajorUpgrade DowngradeErrorMessage="A newer version of PrishtinaWeather is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
@@ -20,17 +26,19 @@
                            RebootPrompt="no"
                            Timeout="5" />
 
-    <StandardDirectory Id="LocalAppDataFolder">
-      <Directory Id="LocalProgramsFolder" Name="Programs">
-        <Directory Id="INSTALLFOLDER" Name="PrishtinaWeather">
-          <Directory Id="ICONSFOLDER" Name="icons" />
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="LocalProgramsFolder" Name="Programs">
+          <Directory Id="INSTALLFOLDER" Name="PrishtinaWeather">
+            <Directory Id="ICONSFOLDER" Name="icons" />
+          </Directory>
         </Directory>
       </Directory>
-    </StandardDirectory>
 
-    <StandardDirectory Id="ProgramMenuFolder">
-      <Directory Id="ApplicationProgramsFolder" Name="PrishtinaWeather" />
-    </StandardDirectory>
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="ApplicationProgramsFolder" Name="PrishtinaWeather" />
+      </Directory>
+    </Directory>
 
     <Feature Id="MainFeature" Title="PrishtinaWeather Widget" Level="1">
       <ComponentGroupRef Id="ProductComponents" />
@@ -38,20 +46,20 @@
 
     <!-- Auto-launch PrishtinaWeather after a fresh install / upgrade -->
     <CustomAction Id="LaunchApplication"
-                  FileRef="PrishtinaWeatherExe"
+                  FileKey="PrishtinaWeatherExe"
                   ExeCommand=""
                   Return="asyncNoWait" />
 
     <InstallExecuteSequence>
-      <Custom Action="LaunchApplication" After="InstallFinalize" Condition="NOT Installed" />
+      <Custom Action="LaunchApplication" After="InstallFinalize">NOT Installed</Custom>
     </InstallExecuteSequence>
-  </Package>
+  </Product>
 
   <Fragment>
     <ComponentGroup Id="ProductComponents">
       <Component Id="MainAppComponent" Directory="INSTALLFOLDER" Guid="3D1C8A52-7B94-4E21-8F6A-2C5D9E1B4A83">
         <File Id="PrishtinaWeatherExe" Source="build\PrishtinaWeather.exe" KeyPath="no" />
-        <File Id="TakvimiJson" Source="assets\takvimi_ks.json" />
+        <File Id="TakvimiJson" Source="assets\takvimi_ks.json" KeyPath="no" />
         <RegistryValue Root="HKCU"
                        Key="Software\PrishtinaWeather"
                        Name="Installed"
@@ -84,14 +92,14 @@
 
       <Component Id="IconsComponent" Directory="ICONSFOLDER" Guid="A6C91E37-4D82-4B15-9E73-1F8A2C6D5B90">
         <File Id="IconClearDay" Source="assets\icons\clear_day.png" KeyPath="no" />
-        <File Id="IconClearNight" Source="assets\icons\clear_night.png" />
-        <File Id="IconCloudy" Source="assets\icons\cloudy.png" />
-        <File Id="IconFog" Source="assets\icons\fog.png" />
-        <File Id="IconPartlyDay" Source="assets\icons\partly_day.png" />
-        <File Id="IconPartlyNight" Source="assets\icons\partly_night.png" />
-        <File Id="IconRain" Source="assets\icons\rain.png" />
-        <File Id="IconSnow" Source="assets\icons\snow.png" />
-        <File Id="IconStorm" Source="assets\icons\storm.png" />
+        <File Id="IconClearNight" Source="assets\icons\clear_night.png" KeyPath="no" />
+        <File Id="IconCloudy" Source="assets\icons\cloudy.png" KeyPath="no" />
+        <File Id="IconFog" Source="assets\icons\fog.png" KeyPath="no" />
+        <File Id="IconPartlyDay" Source="assets\icons\partly_day.png" KeyPath="no" />
+        <File Id="IconPartlyNight" Source="assets\icons\partly_night.png" KeyPath="no" />
+        <File Id="IconRain" Source="assets\icons\rain.png" KeyPath="no" />
+        <File Id="IconSnow" Source="assets\icons\snow.png" KeyPath="no" />
+        <File Id="IconStorm" Source="assets\icons\storm.png" KeyPath="no" />
         <RegistryValue Root="HKCU"
                        Key="Software\PrishtinaWeather"
                        Name="IconsInstalled"
